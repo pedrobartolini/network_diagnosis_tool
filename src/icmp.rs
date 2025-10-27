@@ -1,7 +1,6 @@
 use std::sync::Arc;
 use std::sync::RwLock;
 
-use chrono::format;
 use tokio::io::AsyncWriteExt;
 
 use super::*;
@@ -82,7 +81,6 @@ async fn icmp_pinger_loop(pinger: IcmpPinger) -> anyhow::Result<()> {
 
         let status_as_row = status.to_row(&pinger.target);
         log_file.write_all(format!("{}\n", status_as_row).as_bytes()).await?;
-        println!("{}", status_as_row);
 
         {
           let mut state = pinger.state.write().unwrap();
@@ -94,7 +92,6 @@ async fn icmp_pinger_loop(pinger: IcmpPinger) -> anyhow::Result<()> {
 
       Err(_) => {
         // init traceroute to locate failing node
-
         {
           let mut state = pinger.state.write().unwrap();
           state.sent_packets += 1;
@@ -102,7 +99,6 @@ async fn icmp_pinger_loop(pinger: IcmpPinger) -> anyhow::Result<()> {
 
         let status_as_row = IcmpStatus::to_row_failed(seq, elapsed, &pinger.target);
         log_file.write_all(format!("{}\n", status_as_row).as_bytes()).await?;
-        println!("{}", status_as_row);
       }
     }
 
